@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Member database · ManageQuik{% endblock %}
+{% block page_heading %}Member database{% endblock %}
+{% block content %}
+<div class="page-title-row"><div><div class="eyebrow">OUTSET ORGANIZATION</div><h1>Member database</h1><p class="muted">View registered members and add new team accounts.</p></div><span class="role-pill"><span class="status-dot"></span>Manager access</span></div>
+<div class="content-card table-card">
+  <div class="card-heading"><div><h2>Registered members</h2><p class="muted">Member records retrieved from the MySQL database.</p></div><span class="section-count">{{ members|length }} MEMBERS</span></div>
+  <div class="table-scroll"><table><thead><tr>{% for column in columns %}<th>{{ column|replace('_',' ')|title }}</th>{% endfor %}</tr></thead><tbody>
+  {% for member in members %}<tr>{% for column in columns %}<td>{{ member[column] }}</td>{% endfor %}</tr>{% else %}<tr><td class="empty-cell">No members found.</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+<div class="content-card add-card">
+  <div class="card-heading"><div><h2>Add a member</h2><p class="muted">Create a new member record in the MySQL database.</p></div><span class="edit-pill">MANAGER ONLY</span></div>
+  <form method="post" action="{{ url_for('create_member') }}" class="member-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Full name<input name="name" required placeholder="Member name"></label>
+    <label>Designation<select name="designation" required><option value="">Select role</option><option>Manager</option><option>IGL</option><option>Gamer</option></select></label>
+    <label>Date of birth<input name="dob" type="date" required></label>
+    <label>Username<input name="username" required placeholder="Unique username"></label>
+    <label>Six-digit user ID<input name="user_id" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="100001"></label>
+    <label>Assigned game<select name="game_name" required><option value="">Select game</option>{% for game in games %}<option>{{ game }}</option>{% endfor %}</select></label>
+    <button class="button primary" type="submit">Add member <span>→</span></button>
+  </form>
+</div>
+{% endblock %}

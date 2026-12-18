@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · ManageQuik{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="welcome-row">
+  <div><div class="eyebrow">YOUR WORKSPACE</div><h1>Welcome, {{ current_user.name.split(' ')[0] }}.</h1><p class="muted">Choose a game to explore its performance records.</p></div>
+  <div class="role-pill"><span class="status-dot"></span>{{ current_user.designation }} access</div>
+</div>
+<div class="section-heading"><div><h2>Game performance</h2><p class="muted">Select a dataset to view match and round statistics.</p></div><span class="section-count">0{{ games|length }} GAMES</span></div>
+<div class="game-grid">
+  {% for game in games %}
+  <a class="game-card" href="{{ url_for('game_view', game_name=game) }}">
+    <div class="game-card-top"><span class="game-symbol">{{ 'V' if game == 'Valorant' else ('C' if game == 'CS:GO' else 'B') }}</span><span class="card-arrow">↗</span></div>
+    <div class="game-name">{{ game }}</div>
+    <div class="game-description">Team performance dataset</div>
+    <div class="game-card-bottom">OPEN PERFORMANCE <span>→</span></div>
+  </a>
+  {% endfor %}
+</div>
+<div class="info-strip"><div class="info-icon">i</div><div><strong>Role-based workspace</strong><p>Your account permissions determine which records you can view or edit.</p></div></div>
+{% endblock %}

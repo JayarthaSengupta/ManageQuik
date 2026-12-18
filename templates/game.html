@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ game_name }} · ManageQuik{% endblock %}
+{% block page_heading %}{{ game_name }} performance{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>{% endblock %}
+{% block content %}
+<div class="page-title-row">
+  <div><a class="back-link" href="{{ url_for('dashboard') }}">← Dashboard</a><div class="eyebrow">GAME DATASET</div><h1>{{ game_name }} <span class="title-muted">performance</span></h1><p class="muted">Review recorded match outcomes and round statistics.</p></div>
+  <div class="role-pill"><span class="status-dot"></span>{{ current_user.designation }} access</div>
+</div>
+<div class="stat-grid">
+  <div class="stat-card"><span class="stat-label">RECORDS</span><strong>{{ records|length }}</strong><span class="stat-sub">Recorded entries</span></div>
+  <div class="stat-card"><span class="stat-label">GAMES WON</span><strong>{{ records|sum(attribute='Games Won') }}</strong><span class="stat-sub">Across all entries</span></div>
+  <div class="stat-card"><span class="stat-label">GAMES LOST</span><strong>{{ records|sum(attribute='Games Lost') }}</strong><span class="stat-sub">Across all entries</span></div>
+  <div class="stat-card"><span class="stat-label">ROUNDS WON</span><strong>{{ records|sum(attribute='Rounds Won') }}</strong><span class="stat-sub">Across all entries</span></div>
+</div>
+<div class="content-card chart-card">
+  <div class="card-heading"><div><h2>Rounds won vs. lost</h2><p class="muted">Round performance across recorded dates.</p></div><span class="chart-legend"><i></i> Won <i class="legend-lost"></i> Lost</span></div>
+  {% if records %}<div class="chart-wrap"><canvas id="performanceChart"></canvas></div>{% else %}<div class="empty-state">No performance records are available for this game yet.</div>{% endif %}
+</div>
+<div class="content-card table-card">
+  <div class="card-heading"><div><h2>Performance records</h2><p class="muted">Source: {{ game_name }} CSV dataset</p></div><span class="section-count">{{ records|length }} ENTRIES</span></div>
+  <div class="table-scroll"><table><thead><tr><th>Date</th><th>Games won</th><th>Games lost</th><th>Rounds won</th><th>Rounds lost</th></tr></thead><tbody>
+  {% for row in records %}<tr><td class="date-cell">{{ row['Date'] }}</td><td><span class="number-chip positive">{{ row['Games Won'] }}</span></td><td><span class="number-chip negative">{{ row['Games Lost'] }}</span></td><td>{{ row['Rounds Won'] }}</td><td>{{ row['Rounds Lost'] }}</td></tr>{% else %}<tr><td colspan="5" class="empty-cell">No records found.</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% if can_edit %}
+<div class="content-card add-card">
+  <div class="card-heading"><div><h2>Add performance record</h2><p class="muted">The new entry will be saved to the existing CSV file.</p></div><span class="edit-pill">EDIT ACCESS</span></div>
+  <form method="post" action="{{ url_for('add_record', game_name=game_name) }}" class="record-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Date <input type="text" name="date" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" required></label>
+    <label>Games won <input type="number" name="games_won" min="0" required></label>
+    <label>Games lost <input type="number" name="games_lost" min="0" required></label>
+    <label>Rounds won <input type="number" name="rounds_won" min="0" required></label>
+    <label>Rounds lost <input type="number" name="rounds_lost" min="0" required></label>
+    <button class="button primary" type="submit">Save record <span>→</span></button>
+  </form>
+</div>
+{% else %}
+<div class="info-strip"><div class="info-icon">i</div><div><strong>View-only access</strong><p>Your Gamer designation allows you to view this dataset but not modify it.</p></div></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if records %}
+<script id="performance-data" type="application/json">{{ records|tojson }}</script>
+<script src="{{ url_for('static', filename='js/chart.js') }}"></script>
+{% endif %}
+{% endblock %}
