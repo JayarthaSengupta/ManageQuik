@@ -7,380 +7,157 @@
 ![python--dotenv](https://img.shields.io/badge/python--dotenv-1.x-ECD53F?logo=dotenv&logoColor=black)
 ![License](https://img.shields.io/badge/License-MIT-blue.svg)
 
-**ManageQuik** is a Python-based management and performance-tracking system designed to simplify managerial workflows, review team-member performance, and provide structured insights that can help individuals understand their performance and improve going forward.
+# ManageQuik — Team & Performance Management Platform
 
-The current implementation uses an **esports organization as its domain-specific use case**, combining a MySQL-backed member database with CSV-based performance data for different games. The underlying system, however, is designed from a **management and performance-analysis perspective rather than a gaming-specific perspective**.
+ManageQuik is a Flask-based web application designed to simplify team management and performance tracking.
 
-ManageQuik provides role-based access for Managers, In-Game Leaders (IGLs), and Gamers, allowing managers to oversee organizational data and team performance while enabling individuals to review their own performance records.
+Originally developed around an esports organization, it brings member information, role-based access and game performance records into one centralized workspace.
 
-Version **2.0.0** significantly restructures the original application by separating database operations, authentication, validation, game-data management, and visualization into dedicated modules. It also introduces configurable environment-based settings, persistent performance-data updates, improved validation, stronger error handling, and fixes several correctness issues present in v1.0.0.
-
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Features](#features)
-- [What's New in v2.0.0](#whats-new-in-v200)
-- [Current Use Case](#current-use-case)
-- [Tech Stack](#tech-stack)
-- [System Architecture](#system-architecture)
-- [Supported Games](#supported-games)
-- [Setup](#setup)
-- [Environment Configuration](#environment-configuration)
-- [Database Setup](#database-setup)
-- [Running the Project](#running-the-project)
-- [User Roles](#user-roles)
-- [Authentication](#authentication)
-- [Performance Data](#performance-data)
-- [Application Flow](#application-flow)
-- [Data Visualization](#data-visualization)
-- [Project Structure](#project-structure)
-- [Error Handling](#error-handling)
-- [Security](#security)
-- [Known Limitations](#known-limitations)
-- [Future Improvements](#future-improvements)
-- [Version History](#version-history)
-- [What I Learned](#what-i-learned)
-- [License](#license)
-
----
-
-## Overview
-
-ManageQuik is built around a simple management workflow:
-
-```
-                    ┌─────────────────────┐
-                    │      Manager       │
-                    └──────────┬──────────┘
-                               │
-                  ┌────────────┴────────────┐
-                  ▼                         ▼
-        ┌──────────────────┐       ┌──────────────────┐
-        │ Manage People    │       │ Review Performance│
-        │ & Organizational │       │ & Work Data       │
-        │ Information      │       │                   │
-        └────────┬─────────┘       └─────────┬────────┘
-                 │                           │
-                 └─────────────┬─────────────┘
-                               ▼
-                    ┌─────────────────────┐
-                    │ Performance Data    │
-                    │ Analysis & Reports  │
-                    └──────────┬──────────┘
-                               │
-                               ▼
-                    ┌─────────────────────┐
-                    │ Individual Insights │
-                    │ & Improvement       │
-                    └─────────────────────┘
-```
-
-The system is intended to support three interconnected activities:
-
-### 1. Manage
-
-Managers can maintain organizational/member information and oversee the people they are responsible for.
-
-### 2. Review
-
-Performance data can be collected, viewed, and visualized to help managers evaluate work and identify areas that require attention.
-
-### 3. Improve
-
-Individuals can use their performance information to understand their results and identify how they can improve over time.
-
-This makes the application more than a simple database or statistics viewer. Its broader purpose is to connect **management, performance review, and improvement** within a single workflow.
-
----
+Managers can oversee members and access all game datasets, while In-Game Leaders (IGLs) can maintain their assigned team's performance records and Gamers can review their statistics.
 
 ## Features
 
-### Management
+### Role-Based Access
 
-- MySQL-backed member database
-- Manager access to organizational member records
-- Add new members
-- Role-based access control
-- Centralized member-data management
+ManageQuik supports three user designations:
 
-### Performance Tracking
+| Role | Permissions |
+|---|---|
+| Manager | Access all game datasets, view the member database and register new members. |
+| IGL | View and update performance records for their assigned game. |
+| Gamer | View performance records for their assigned game. |
 
-- Track individual/team performance
-- Store performance records in structured CSV datasets
-- Add new performance records
-- Persist performance-data changes
-- View historical performance data
+Users are automatically directed to the appropriate workspace based on their designation.
 
-### Performance Review
+### Performance Dashboard
 
-- Tabular performance-data review
-- Graphical performance visualization
-- Compare rounds won and lost
-- Review historical performance trends
-- Provide a foundation for identifying areas of improvement
+- Separate performance datasets for Valorant, CS:GO and BGMI.
+- Summary statistics for recorded games and rounds.
+- Interactive line charts comparing rounds won and lost.
+- Tabular access to historical performance records.
+- Forms for adding new performance entries.
 
-### Application Architecture
+### Member Management
 
-- Modular Python architecture
-- Dedicated database layer
-- Dedicated authentication layer
-- Centralized validation utilities
-- Dedicated performance-data management
-- Dedicated visualization module
-- Environment-based configuration
-- Configurable data directories
+- Centralized MySQL-backed member database.
+- View registered member information.
+- Register new members through the web interface.
+- Assign designations and games to members.
+- Validate usernames and six-digit user IDs.
 
-### Reliability
+### Data Management
 
-- Input validation
-- User ID validation
-- Date validation
-- CSV file validation
-- CSV schema validation
-- Database error handling
-- Transaction rollback
-- Explicit database connection cleanup
-- Global exception handling
+- Persistent performance records stored in CSV files.
+- Pandas-based data processing.
+- Automatic validation of required CSV columns.
+- Configurable database credentials and data-directory settings.
+- Database transaction handling and connection cleanup.
 
----
+## Technology Stack
 
-## What's New in v2.0.0
+| Technology | Purpose |
+|---|---|
+| Python | Application logic and backend processing |
+| Flask | Web application and routing |
+| MySQL | Member information storage |
+| MySQL Connector/Python | Database connectivity |
+| Pandas | Performance data processing |
+| CSV | Performance record storage |
+| HTML, CSS, JavaScript | Frontend interface |
+| Jinja2 | Dynamic HTML rendering through Flask templates |
+| Chart.js | Interactive performance charts |
+| python-dotenv | Environment-based configuration |
 
-Version 2.0.0 is a substantial architectural and reliability upgrade over v1.0.0.
+## Application Architecture
 
-| Area | v1.0.0 | v2.0.0 |
-| --- | --- | --- |
-| Architecture | Monolithic | Modular |
-| Database credentials | Hardcoded | Environment variables |
-| File paths | Absolute Windows paths | Configurable paths |
-| Performance-data updates | In-memory only | Persisted |
-| Pandas append | `DataFrame.append()` | `pd.concat()` |
-| Input validation | Scattered | Centralized |
-| User ID validation | Basic | Six-digit validation |
-| Username matching | Partial | Exact, case-insensitive |
-| User ID matching | Containment | Exact comparison |
-| Game selection | Repeated logic | Central mapping |
-| Database operations | Embedded in menus | Dedicated module |
-| Authentication | Embedded in main | Dedicated module |
-| Data processing | Repeated logic | Dedicated module |
-| Visualization | Embedded in main | Dedicated module |
-| Database errors | Limited | Error handling + rollback |
-| CSV errors | Limited | File/schema validation |
-| Connection cleanup | Not explicit | Explicit cleanup |
-| Configuration | Machine-specific | Portable/configurable |
-| Secret handling | Hardcoded | `.env` + `.gitignore` |
-| Maintainability | Low | Significantly improved |
+ManageQuik uses a Flask-based server-rendered architecture.
 
----
+The Flask backend handles authentication, session management, role-based authorization and application routes. MySQL stores member information, while Pandas processes performance records stored in separate CSV datasets.
 
-## Current Use Case
+The frontend uses Jinja2 templates, HTML, CSS and JavaScript to render dashboards, tables, forms and interactive charts.
 
-ManageQuik is currently implemented around an **esports management scenario**.
+### Application Workflow
 
-The application models an organization where:
+1. A user signs in using their registered username and six-digit user ID.
+2. The application retrieves their member information from MySQL.
+3. Their designation determines which pages and operations they can access.
+4. Performance data is loaded from the corresponding game-specific CSV file.
+5. Pandas processes the records before they are displayed.
+6. Authorized users can submit new performance records, which are saved back to the corresponding CSV file.
 
-- A Manager oversees members
-- IGLs lead teams
-- Gamers participate in games
-- Game performance is recorded
-- Managers can review performance data
-- Individuals can access their associated performance data
-- Performance can be visualized to identify trends
+## Project Structure
 
-The gaming domain was selected as a practical implementation scenario because performance is naturally measurable through structured metrics.
-
-For the current implementation, those metrics include:
-
-```
-Games Won
-Games Lost
-Rounds Won
-Rounds Lost
-```
-
-The domain can therefore be viewed as:
-
-```
-ManageQuik
-    │
-    ▼
-Management Framework
-    │
-    ▼
-Performance Tracking
-    │
-    ▼
-Current Domain: Esports
+```text
+ManageQuik/
+│
+├── web_app.py
+├── database.py
+├── game_data.py
+│
+├── templates/
+│   ├── base.html
+│   ├── login.html
+│   ├── dashboard.html
+│   ├── game.html
+│   └── members.html
+│
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   │
+│   └── js/
+│       ├── app.js
+│       └── chart.js
+│
+├── data/
+│   ├── ValorantData.csv
+│   ├── CSGOData.csv
+│   └── BGMIData.csv
+│
+├── requirements-web.txt
+├── env.example
+├── .gitignore
+└── README.md
 ```
 
-The same underlying management approach could be adapted to other environments where people perform measurable work, such as:
+## Installation
 
-```
-Sales Teams
-Customer Support Teams
-Project Teams
-Operations Teams
-Training Programs
-Sports Organizations
-Educational Teams
+### 1. Clone the Repository
+
+```bash
+git clone <YOUR_REPOSITORY_URL>
+cd ManageQuik
 ```
 
-The current gaming implementation is therefore a **use case of the management system rather than the definition of the product itself**.
+### 2. Create a Virtual Environment
 
----
-
-## Tech Stack
-
-- **Python 3.x** — Application development
-- **MySQL** — Member and organizational data
-- **MySQL Connector/Python** — Database connectivity
-- **Pandas** — Performance-data processing
-- **Matplotlib** — Performance visualization
-- **python-dotenv** — Environment-based configuration
-- **CSV** — Performance-data storage
-
----
-
-## System Architecture
-
-Version 2.0.0 separates the application according to responsibility.
-
-```
-                         ┌──────────────────┐
-                         │     main.py      │
-                         │ Application Flow │
-                         └────────┬─────────┘
-                                  │
-              ┌───────────────────┼───────────────────┐
-              │                   │                   │
-              ▼                   ▼                   ▼
-     ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐
-     │ authentication  │ │    database     │ │   validation    │
-     │      .py        │ │      .py        │ │      .py        │
-     └─────────────────┘ └────────┬────────┘ └─────────────────┘
-                                  │
-                                  ▼
-                           ┌──────────────┐
-                           │    MySQL     │
-                           │ Member Data  │
-                           └──────────────┘
-
-              ┌───────────────────┴───────────────────┐
-              │                                       │
-              ▼                                       ▼
-     ┌─────────────────┐                     ┌─────────────────┐
-     │   game_data.py  │                     │ visualization.py│
-     │                 │                     │                 │
-     │ Load / Add /    │                     │ Tables / Graphs │
-     │ Save Performance│                     │                 │
-     │ Data            │                     │                 │
-     └────────┬────────┘                     └─────────────────┘
-              │
-              ▼
-        ┌─────────────┐
-        │    data/    │
-        │ CSV Files   │
-        └─────────────┘
+```bash
+python -m venv venv
 ```
 
-### Module Responsibilities
+Activate it:
 
-| Module | Responsibility |
-| --- | --- |
-| `main.py` | Application entry point, menus, and control flow |
-| `database.py` | MySQL connection and member database operations |
-| `authentication.py` | Authentication and role identification |
-| `validation.py` | Reusable input and data validation |
-| `game_data.py` | Loading, validating, modifying, and saving performance data |
-| `visualization.py` | Performance tables and graphical visualizations |
+**Windows**
 
-This separation allows the management logic, data layer, validation, and visualization components to evolve independently.
-
----
-
-## Supported Games
-
-The current esports implementation supports:
-
-| Game | Dataset |
-| --- | --- |
-| Valorant | `ValorantData.csv` |
-| CS | `CSGOData.csv` |
-| BGMI | `BGMIData.csv` |
-
-Each dataset currently contains:
-
-- Date
-- Games Won
-- Games Lost
-- Rounds Won
-- Rounds Lost
-
-These metrics represent the current implementation of ManageQuik's broader performance-tracking concept.
-
----
-
-## Setup
-
-### Prerequisites
-
-- Python 3.x
-- MySQL Server
-- pip
-
-Install the required dependencies:
-
-```
-pip install mysql-connector-python pandas matplotlib python-dotenv
+```bash
+venv\Scripts\activate
 ```
 
----
+**Linux / macOS**
 
-## Environment Configuration
-
-Database credentials and local configuration are externalized through environment variables.
-
-Create a `.env` file in the project root:
-
-```
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_password
-DB_NAME=outset
-GAME_DATA_DIR=data
+```bash
+source venv/bin/activate
 ```
 
-### Configuration Variables
+### 3. Install Dependencies
 
-| Variable | Description | Example |
-| --- | --- | --- |
-| `DB_HOST` | MySQL server host | `localhost` |
-| `DB_USER` | MySQL username | `root` |
-| `DB_PASSWORD` | MySQL password | `your_password` |
-| `DB_NAME` | MySQL database | `outset` |
-| `GAME_DATA_DIR` | Performance-data directory | `data` |
-
-The `.env` file should never be committed to version control.
-
----
-
-## Database Setup
-
-The current implementation uses a MySQL database named:
-
-```
-outset
+```bash
+pip install -r requirements-web.txt
 ```
 
-Member information is stored in:
+### 4. Configure MySQL
 
-```
-emp
-```
-
-A compatible database can be initialized using:
+Create the database:
 
 ```sql
 CREATE DATABASE outset;
@@ -397,544 +174,94 @@ CREATE TABLE emp (
 );
 ```
 
-Expected member fields:
+The `emp` table stores member information, including their designation, login credentials and assigned game.
 
-```
-name
-designation
-dob
-username
-user_id
-game_name
-```
+### 5. Configure Environment Variables
 
----
+Copy `env.example` to `.env` and update the database credentials.
 
-## Running the Project
+```env
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=outset
 
-Ensure MySQL is running and the database is configured.
+FLASK_SECRET_KEY=your_long_random_secret
 
-Place the performance datasets inside the configured data directory:
-
-```
-data/
-├── ValorantData.csv
-├── CSGOData.csv
-└── BGMIData.csv
+GAME_DATA_DIR=data
 ```
 
-Then run:
+Generate a secure random Flask secret key rather than using the development fallback.
 
-```
-python main.py
-```
+### 6. Run the Application
 
-The application prompts for:
+Ensure MySQL is running and the three CSV datasets are available in the configured data directory.
 
-```
-ENTER USERNAME -
-ENTER USER ID -
-```
+Start the application:
 
-After successful authentication, the user is directed to the appropriate role-based interface.
-
----
-
-## User Roles
-
-| Role | Primary Responsibility |
-| --- | --- |
-| **Manager** | Manage organizational information and review performance |
-| **IGL** | Lead a team and maintain associated performance data |
-| **Gamer** | Review associated performance data |
-
-### Manager
-
-Managers can:
-
-- View organizational member information
-- Add new members
-- Access game-performance datasets
-- Review performance data
-- Add performance records
-- Visualize performance information
-
-### IGL
-
-IGLs can:
-
-- Access their associated game
-- Review performance statistics
-- Add performance records
-
-### Gamer
-
-Gamers can:
-
-- Access their associated game
-- Review performance data
-
-The role model reflects the current esports implementation while providing a foundation for broader managerial permission systems.
-
----
-
-## Authentication
-
-Authentication currently uses:
-
-```
-Username
-User ID
+```bash
+python web_app.py
 ```
 
-The User ID must contain exactly six digits.
+Open:
 
-The authentication process is:
-
-```
-Username + User ID
-        │
-        ▼
-Load member records
-        │
-        ▼
-Exact username comparison
-        │
-        ▼
-Exact User ID comparison
-        │
-        ▼
-Identify designation
-        │
-        ▼
-Open role-specific interface
+```text
+http://127.0.0.1:5000
 ```
 
-Username matching is exact and case-insensitive.
+## Data Storage
 
-For example:
+ManageQuik uses two storage mechanisms:
 
-```
-jay
-```
+**MySQL — Member Information**
 
-will match:
+Stores member profiles, designations, usernames, user IDs and assigned games.
 
-```
-jay
-```
+**CSV — Performance Records**
 
-but not:
+Each game maintains an independent dataset containing:
 
-```
-jayartha
-jay123
-```
-
----
-
-## Performance Data
-
-Performance data is currently stored as CSV files and processed using Pandas.
-
-The data-management workflow is:
-
-```
-CSV
- ↓
-Load
- ↓
-Validate
- ↓
-Review / Modify
- ↓
-Save
- ↓
-Updated Performance Data
-```
-
-### Adding Performance Records
-
-Authorized users can enter:
-
-```
-Date
-Games Won
-Games Lost
-Rounds Won
-Rounds Lost
-```
-
-Version 2.0.0 persists these changes back to the appropriate CSV file.
-
-This means:
-
-```
-Session 1
-   ↓
-Record Added
-   ↓
-CSV Updated
-   ↓
-Application Closed
-
-Session 2
-   ↓
-Updated Record Still Available
-```
-
-### Data Validation
-
-The application validates:
-
-- File existence
-- Required CSV columns
-- Dates
-- Numeric input
-- Menu selections
-- User IDs
-- Non-empty text fields
-
----
-
-## Application Flow
-
-```
-                         START
-                           │
-                           ▼
-                  Load Configuration
-                           │
-                           ▼
-                    Connect to MySQL
-                           │
-                           ▼
-                    Load Member Data
-                           │
-                           ▼
-                   Authenticate User
-                           │
-                           ▼
-                    Identify Role
-                           │
-          ┌────────────────┼────────────────┐
-          │                │                │
-          ▼                ▼                ▼
-       Manager            IGL             Gamer
-          │                │                │
-          ▼                ▼                ▼
-    Manage Members    Review/Edit      Review
-          │            Performance     Performance
-          │                │                │
-          └────────────────┼────────────────┘
-                           │
-                           ▼
-                  Performance Analysis
-                           │
-                           ▼
-                    Table / Graph
-                           │
-                           ▼
-                  Close DB Connection
-                           │
-                           ▼
-                          END
-```
-
----
-
-## Data Visualization
-
-Performance visualization is isolated in:
-
-```
-visualization.py
-```
-
-The module provides graphical analysis of performance data.
-
-Current visualizations include:
-
+- Date
+- Games Won
+- Games Lost
 - Rounds Won
 - Rounds Lost
-- Date-based performance trends
 
-Graphs include:
+Performance updates are written back to their respective CSV files.
 
-- Date on the X-axis
-- Number of rounds on the Y-axis
-- Legend
-- Grid
-- `Rounds Won & Lost` title
-- Rotated date labels
-- Automatic layout adjustment
+## Security Considerations
 
-The visualization layer is intentionally separate from the management and data-processing logic, allowing additional analytical features to be introduced without restructuring the rest of the application.
+The application implements:
 
----
+- Session-based authentication.
+- Role-based route authorization.
+- CSRF token validation for POST requests.
+- Parameterized SQL insertion.
+- Server-side input validation.
+- Environment-based database configuration.
 
-## Project Structure
+The current login mechanism uses a username and six-digit user ID rather than password-based authentication. It should not be treated as production-grade authentication.
 
-```
-ManageQuik/
-│
-├── README.md
-├── LICENSE
-├── .gitignore
-├── .env
-│
-├── main.py
-├── database.py
-├── authentication.py
-├── validation.py
-├── game_data.py
-├── visualization.py
-│
-├── data/
-│   ├── ValorantData.csv
-│   ├── CSGOData.csv
-│   └── BGMIData.csv
-│
-└── docs/
-    └── screenshots/
-```
+The development configuration also needs hardening before public deployment, including a securely configured secret key, disabled debug mode and appropriate session-cookie settings.
 
-### Architecture at a Glance
+## Current Limitations
 
-```
-main.py
-│
-├── authentication.py
-│   └── Authentication + Role Identification
-│
-├── database.py
-│   └── MySQL Operations
-│
-├── validation.py
-│   └── Input + Data Validation
-│
-├── game_data.py
-│   └── Performance Data Management
-│
-└── visualization.py
-    └── Performance Visualization
-```
-
----
-
-## Error Handling
-
-Version 2.0.0 introduces structured error handling throughout the application.
-
-### Input
-
-Reusable validation handles:
-
-- Integer input
-- User IDs
-- Menu choices
-- Dates
-- Yes/No responses
-- Non-empty strings
-
-### Database
-
-Database operations use error handling and transaction rollback:
-
-```
-Execute
-  │
-  ├── Success ──► Commit
-  │
-  └── Failure ──► Rollback
-```
-
-### CSV
-
-Game-data files are validated for:
-
-- Existence
-- Required schema
-- Expected columns
-
-### Application
-
-Unexpected application-level exceptions are handled at the main application boundary.
-
-`KeyboardInterrupt` is also handled to provide cleaner command-line termination.
-
----
-
-## Security
-
-ManageQuik is an educational management application and is **not intended to be production-grade authentication software**.
-
-### v2.0.0 Security Improvements
-
-Database credentials are no longer hardcoded into Python source files.
-
-Configuration is supplied through:
-
-```
-.env
-```
-
-and should be excluded from version control using:
-
-```
-.gitignore
-```
-
-### Remaining Security Limitations
-
-The current authentication system uses:
-
-```
-Username + User ID
-```
-
-rather than password-based authentication.
-
-A production implementation should additionally consider:
-
-- Secure password hashing
-- Session management
-- Granular authorization
-- Restricted database permissions
-- Secure secrets management
-- Audit logging
-- Access monitoring
-
----
-
-## Known Limitations
-
-ManageQuik v2.0.0 remains a command-line educational implementation.
-
-### Domain-Specific Data Model
-
-The current implementation is built around esports metrics. Adapting it to other management environments would require changes to the performance-data model.
-
-### CSV-Based Performance Storage
-
-Performance information is currently stored in CSV files rather than a centralized database.
-
-### Authentication
-
-Authentication remains based on username and User ID rather than a full credential and session-management system.
-
-### Console Interface
-
-The application currently operates through a command-line interface.
-
-### Automated Testing
-
-A comprehensive automated test suite has not yet been implemented.
-
----
+- Performance records are stored in CSV files rather than a centralized database.
+- The application does not implement password-based authentication.
+- Member management currently supports viewing and adding records, not editing or deleting them.
+- Automated unit and integration tests are not included.
+- Concurrent CSV updates are not protected by a dedicated locking mechanism.
+- The application has not been verified as production-deployed.
 
 ## Future Improvements
 
-Future development can focus on expanding ManageQuik from the current esports implementation into a more general management platform.
-
-Potential improvements include:
-
-- Migrate performance data from CSV to MySQL
-- Introduce configurable performance metrics
-- Support multiple management domains
-- Add password-based authentication
-- Introduce secure password hashing
-- Implement session management
-- Add granular role and permission management
-- Add automated unit and integration tests
-- Introduce structured logging and audit trails
-- Add performance reports
-- Add individual improvement recommendations
-- Add manager dashboards
-- Add historical performance comparisons
-- Add team-level analytics
-- Build a graphical interface
-- Build a web-based management dashboard
-- Add multi-user support
-- Add automated reporting and exports
-- Containerize the application using Docker
+- Password-based authentication and stronger account security.
+- Centralized performance data storage.
+- More detailed analytics and performance comparisons.
+- Member editing and deletion functionality.
+- Automated testing.
+- Improved deployment configuration and production hardening.
 
 ---
 
-## Version History
-
-### v2.0.0 — Modularization & Reliability Upgrade
-
-Major architectural and functional upgrade.
-
-Key changes:
-
-- Renamed and positioned the application as **ManageQuik**
-- Refactored the monolithic application into dedicated modules
-- Separated management, database, authentication, validation, data-processing, and visualization responsibilities
-- Moved database credentials to environment variables
-- Added configurable performance-data paths
-- Added `.env` and `.gitignore` support
-- Added persistent performance-data updates
-- Replaced deprecated `DataFrame.append()` usage
-- Added centralized input validation
-- Added six-digit User ID validation
-- Added date validation
-- Added exact username matching
-- Added exact User ID matching
-- Added CSV file and schema validation
-- Added database transaction rollback
-- Added explicit database connection cleanup
-- Added global exception handling
-- Corrected CS and BGMI game-detection logic
-- Separated visualization functionality
-- Reduced duplicated role and game logic
-- Improved portability and maintainability
-
-### v1.0.0 — Initial Release
-
-The original implementation established the core management workflow:
-
-- MySQL member management
-- Username/User ID authentication
-- Manager, IGL, and Gamer roles
-- CSV-based performance data
-- Performance visualization
-- Member creation
-- Command-line management menus
-
-v2.0.0 builds upon that foundation by restructuring the implementation and improving reliability, portability, and maintainability.
-
----
-
-## What I Learned
-
-Developing ManageQuik provided practical experience with:
-
-- Designing management-oriented software
-- Translating a real-world management workflow into software
-- Python application architecture
-- Modular programming
-- Separation of concerns
-- MySQL database integration
-- SQL operations from Python
-- Database transactions and rollback
-- Environment-based configuration
-- Secure handling of local configuration
-- Pandas DataFrame manipulation
-- CSV data processing and persistence
-- Input and data validation
-- Role-based application design
-- Error and exception handling
-- File-system path management
-- Performance visualization with Matplotlib
-- Refactoring a monolithic application into maintainable modules
-- Designing software around a real-world use case
-
----
-
-## License
-
-This project is licensed under the **MIT License**.
-
-See the `LICENSE` file for the complete license text.
+**ManageQuik** brings team administration and performance tracking together in a single web workspace, making organizational data easier to maintain, access and review.
